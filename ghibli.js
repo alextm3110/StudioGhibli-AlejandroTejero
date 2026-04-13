@@ -10,6 +10,7 @@ const favoritasGuardadas = localStorage.getItem("favoritas");
 if (favoritasGuardadas) {
   favoritas = JSON.parse(favoritasGuardadas);
 }
+
 function mostrarFavoritas() {
   contenedorFavoritas.innerHTML = "";
 
@@ -24,34 +25,44 @@ function mostrarFavoritas() {
         <img src="${peli.image}" class="card-img-top">
         <div class="card-body d-flex flex-column">
           <h5>${peli.title}</h5>
+
           <p>
             Director: ${peli.director}<br>
             Año: ${peli.release_date}<br>
             Puntuación: ${peli.rt_score}
           </p>
+
           <button class="btn btn-secondary mt-auto"
             onclick="eliminarFavorita('${peli.id}')">
-            Quitar
+            ❌ Quitar
           </button>
         </div>
       </div>
     `;
   });
 }
-function guardarFavorita(pelicula) {
-  const existe = favoritas.some(p => p.id === pelicula.id);
 
-  if (!existe) {
-    favoritas.push(pelicula);
-    localStorage.setItem("favoritas", JSON.stringify(favoritas));
-    mostrarFavoritas();
+function guardarFavorita(id) {
+  const pelicula = peliculas.find(p => p.id === id);
+
+  const existe = favoritas.some(p => p.id === id);
+
+  if (existe) {
+    alert("Ya está en favoritas");
+    return;
   }
+
+  favoritas.push(pelicula);
+  localStorage.setItem("favoritas", JSON.stringify(favoritas));
+  mostrarFavoritas();
 }
+
 function eliminarFavorita(id) {
   favoritas = favoritas.filter(p => p.id !== id);
   localStorage.setItem("favoritas", JSON.stringify(favoritas));
   mostrarFavoritas();
 }
+
 function crearCard(pelicula) {
   return `
     <div class="card shadow" style="width: 18rem;">
@@ -66,13 +77,14 @@ function crearCard(pelicula) {
         </p>
 
         <button class="btn btn-success mt-auto"
-          onclick='guardarFavorita(${JSON.stringify(pelicula)})'>
+          onclick="guardarFavorita('${pelicula.id}')">
           Favorita
         </button>
       </div>
     </div>
   `;
 }
+
 function mostrarPeliculas(lista) {
   contenedorPeliculas.innerHTML = "";
 
@@ -85,12 +97,15 @@ function mostrarPeliculas(lista) {
     contenedorPeliculas.innerHTML += crearCard(pelicula);
   });
 }
+
 fetch("https://ghibliapi.vercel.app/films")
   .then(res => res.json())
   .then(data => {
     peliculas = data;
     mostrarPeliculas(peliculas);
-  });
+  })
+  .catch(error => console.log(error));
+
 buscador.addEventListener("input", (e) => {
   const texto = e.target.value.toLowerCase();
 
